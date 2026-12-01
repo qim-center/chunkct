@@ -26,7 +26,7 @@ class ArraySource(ProjectionSource):
     def read_chunk(self, start, end):
         return self.projections[start:end]
 
-    def process_transmission_chunk(self, chunk):
+    def process_transmission_chunk(self, chunk, start, end):
         chunk /= UINT16_MAX
         return chunk
 

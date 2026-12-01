@@ -39,7 +39,7 @@ class TiffProjectionSource(ProjectionSource):
     def get_geometries(self):
         raise NotImplementedError
 
-    def process_transmission_chunk(self, chunk: np.ndarray) -> np.ndarray:
+    def process_transmission_chunk(self, chunk: np.ndarray, start: int, end: int) -> np.ndarray:
         chunk /= self._normalization_constant
         return chunk
 

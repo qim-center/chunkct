@@ -76,5 +76,5 @@ def test_transmission_is_raw_divided_by_white_level(fake_scan):
     """Same normalisation as CIL's NikonDataReader."""
     source = NikonZeissTiffProjectionSource(config_path=fake_scan, processes=1)
     raw = source.read_chunk(0, 2)
-    transmission = source.process_transmission_chunk(raw.astype(np.float32))
+    transmission = source.process_transmission_chunk(raw.astype(np.float32), start=0, end=2)
     np.testing.assert_allclose(transmission, RAW_VALUE / WHITE_LEVEL)

@@ -43,25 +43,30 @@ class ProjectionSource(ABC):
         """
         raise NotImplementedError
 
-    def process_transmission_chunk(self, chunk: np.ndarray) -> np.ndarray:
+    def process_transmission_chunk(self, chunk: np.ndarray, start: int, end: int) -> np.ndarray:
         """
         Optional hook for processing transmission data before conversion to
         absorption domain.
 
-        Called after ChunkedCT has converted the raw projection chunk to np.float32.
+        Called at reconstruction time, after ChunkedCT has converted the raw
+        projection chunk (as returned by ``read_chunk(start, end)``) to np.float32.
 
         The default implementation returns the chunk unchanged. Override this
         method in subclasses to apply source-specific processing.
 
         Examples include normalization, dark/flat-field correction, clipping
         invalid values, replacing defective detector pixels, or other
-        source-specific corrections.
+        source-specific corrections. ``start`` and ``end`` are for corrections
+        that differ per projection (e.g. a per-projection detector shift);
+        overrides that do not need them still accept and ignore them.
 
         Parameters
         ----------
         chunk:
             Projection chunk as a np.float32 array with shape
-            (chunk_angles, detector_vertical, detector_horizontal).
+            (end - start, detector_vertical, detector_horizontal).
+        start, end:
+            The chunk holds projections [start, end), as in ``read_chunk``.
 
         Returns
         -------

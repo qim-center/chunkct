@@ -257,7 +257,7 @@ class ChunkedCT:
         proj_zarr = zarr.open_array(store=self.proj_zarr_path, mode="r")
         chunk = proj_zarr.blocks[proj_chunk_index].astype(np.float32)
         expected_shape = chunk.shape
-        chunk = self.projection_source.process_transmission_chunk(chunk)
+        chunk = self.projection_source.process_transmission_chunk(chunk, start=start, end=end)
 
         if chunk.dtype != np.float32:
             raise TypeError(f"process_transmission_chunk must return np.float32, got {chunk.dtype}")
