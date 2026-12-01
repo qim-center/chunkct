@@ -21,6 +21,7 @@ from chunkct.sources import (  # noqa: E402
     PickleTiffProjectionSource,
     ProjectionSource,
     TiffProjectionSource,
+    ZeissProjectionSource,
 )
 
 try:
@@ -34,5 +35,6 @@ __all__ = [
     "PickleTiffProjectionSource",
     "ProjectionSource",
     "TiffProjectionSource",
+    "ZeissProjectionSource",
     "__version__",
 ]

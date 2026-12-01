@@ -16,6 +16,8 @@ dependencies = [
     "tqdm",
     "cyclopts>=3",
     "cloudpickle",
+    # Reads ZEISS .txrm files (OLE containers).
+    "olefile",
 ]
 
 [project.optional-dependencies]
@@ -50,6 +52,7 @@ scikit-image = "*"
 tqdm = "*"
 cyclopts = ">=3"
 cloudpickle = "*"
+olefile = "*"
 matplotlib = "*"
 
 [tool.pixi.pypi-dependencies]
