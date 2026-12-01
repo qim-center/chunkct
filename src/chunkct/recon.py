@@ -237,10 +237,22 @@ class ChunkedCT:
         if self.verbose >= 0:
             print(f"Writing projection chunks took {time.time() - t} s")
 
+    def make_ag_chunk(self, proj_chunk_index):
+        """AcquisitionGeometry of one angle chunk: the full geometry with only its angles."""
+        start = proj_chunk_index * self.angle_chunk_size
+        end = min((proj_chunk_index + 1) * self.angle_chunk_size, self.ag.shape[0])
+        angles = self.ag.config.angles
+        # set_angles resets angle_unit to degree and initial_angle to 0 unless given.
+        return self.ag.copy().set_angles(
+            angles.angle_data[start:end],
+            initial_angle=angles.initial_angle,
+            angle_unit=angles.angle_unit,
+        )
+
     def reconstruct_projection_chunk(self, ig, proj_chunk_index):
         start = proj_chunk_index * self.angle_chunk_size
         end = min((proj_chunk_index + 1) * self.angle_chunk_size, self.ag.shape[0])
-        ag_chunk = self.ag.copy().set_angles(self.ag.angles[start:end])
+        ag_chunk = self.make_ag_chunk(proj_chunk_index)
 
         proj_zarr = zarr.open_array(store=self.proj_zarr_path, mode="r")
         chunk = proj_zarr.blocks[proj_chunk_index].astype(np.float32)

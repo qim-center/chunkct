@@ -114,6 +114,20 @@ def test_off_centre_volume_matches_cil(tmp_path, sim_cone):
     assert_close(chunked, cil_reference(ag, ig, proj))
 
 
+@pytest.mark.parametrize("variant", ["radian", "initial_angle"])
+def test_angle_settings_match_cil(tmp_path, sim_cone, variant):
+    """Angles in radians (as ZEISSDataReader gives them) or with an initial_angle."""
+    ag, ig, proj = sim_cone
+    angles = ag.config.angles
+    assert angles.angle_unit == "degree" and angles.initial_angle == 0
+    if variant == "radian":
+        ag.set_angles(np.deg2rad(angles.angle_data), angle_unit="radian")
+    else:
+        ag.set_angles(angles.angle_data, initial_angle=30.0, angle_unit="degree")
+    chunked = run_chunked(ArraySource(proj, ag, ig), tmp_path, *CHUNKINGS["uneven"])
+    assert_close(chunked, cil_reference(ag, ig, proj))
+
+
 def test_tiff_source_matches_cil(tmp_path, sim_cone):
     """Same check, but reading TIFFs from disk via PickleTiffProjectionSource."""
     ag, ig, proj = sim_cone
