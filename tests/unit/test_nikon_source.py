@@ -17,15 +17,15 @@ WHITE_LEVEL = 60000  # raw detector value with nothing in the beam (stored in th
 RAW_VALUE = 30000  # raw value of every pixel in the fake projections
 
 
-def write_xtekct(path, white_level=WHITE_LEVEL):
+def write_xtekct(path, white_level=WHITE_LEVEL, input_folder=""):
     """Write a minimal `.xtekct` with only the settings CIL's NikonDataReader needs.
 
     The distances and pixel sizes are arbitrary but valid; the tests only check shapes.
-    `white_level=None` leaves out the WhiteLevel line.
+    `white_level=None` leaves out the WhiteLevel line. `input_folder` is the TIFF subfolder.
     """
     settings = {
         "Name": "fake",
-        "InputFolderName": "",
+        "InputFolderName": input_folder,
         "Projections": N_ANGLES,
         "DetectorPixelsX": N_COLS,
         "DetectorPixelsY": N_ROWS,
@@ -66,7 +66,7 @@ def test_missing_white_level_is_an_error(tmp_path):
 
 def test_geometry_matches_scan(fake_scan):
     # processes=1: read the TIFFs in this process instead of starting a worker pool
-    source = NikonProjectionSource(config_path=fake_scan, processes=1)
+    source = NikonProjectionSource(xtekct_path=fake_scan, processes=1)
     ag, _ = source.get_geometries()
     assert ag.shape == (N_ANGLES, N_ROWS, N_COLS)
     assert len(source.paths) == N_ANGLES
@@ -74,7 +74,7 @@ def test_geometry_matches_scan(fake_scan):
 
 def test_transmission_is_raw_divided_by_white_level(fake_scan):
     """Same normalisation as CIL's NikonDataReader."""
-    source = NikonProjectionSource(config_path=fake_scan, processes=1)
+    source = NikonProjectionSource(xtekct_path=fake_scan, processes=1)
     raw = source.read_chunk(0, 2)
     transmission = source.process_transmission_chunk(raw.astype(np.float32), start=0, end=2)
     np.testing.assert_allclose(transmission, RAW_VALUE / WHITE_LEVEL)
@@ -82,4 +82,24 @@ def test_transmission_is_raw_divided_by_white_level(fake_scan):
 
 def test_rejects_other_files(tmp_path):
     with pytest.raises(ValueError, match="xtekct"):
-        NikonProjectionSource(config_path=tmp_path / "scan.txrm", processes=1)
+        NikonProjectionSource(xtekct_path=tmp_path / "scan.txrm", processes=1)
+
+
+def test_zero_counts_are_raised_to_one(fake_scan):
+    """Like CIL's NikonDataReader, so a dead pixel does not give log(0) = inf."""
+    source = NikonProjectionSource(xtekct_path=fake_scan, processes=1)
+    raw = source.read_chunk(0, 2).astype(np.float32)
+    raw[0, 0, 0] = 0
+    transmission = source.process_transmission_chunk(raw, start=0, end=2)
+    assert transmission[0, 0, 0] == np.float32(1 / WHITE_LEVEL)
+    np.testing.assert_allclose(transmission[1], RAW_VALUE / WHITE_LEVEL)
+
+
+def test_tiffs_in_input_folder(tmp_path):
+    """The TIFFs are in the subfolder named by InputFolderName, as CIL reads them."""
+    projections = np.full((N_ANGLES, N_ROWS, N_COLS), RAW_VALUE, dtype=np.uint16)
+    write_tiff_stack(tmp_path / "proj", projections, stem="fake_", pad=4)
+    path = write_xtekct(tmp_path / "fake.xtekct", input_folder="proj")
+    source = NikonProjectionSource(xtekct_path=path, processes=1)
+    assert source.tiff_dir == tmp_path / "proj"
+    assert len(source.paths) == N_ANGLES

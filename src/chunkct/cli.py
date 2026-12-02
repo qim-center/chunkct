@@ -122,7 +122,7 @@ def main(
         projection_source = ZeissProjectionSource(config_path)
     elif config_path is not None:
         projection_source = NikonProjectionSource(
-            config_path=config_path,
+            xtekct_path=config_path,
             tiff_dir=tiff_dir,
             read_batch_size=read_batch_size,
             processes=processes,

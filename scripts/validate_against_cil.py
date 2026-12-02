@@ -166,29 +166,29 @@ def validate(
 
 
 @app.command
-def nikon(config_path: Path, output_dir: Path, chunking: Chunking | None = None):
+def nikon(xtekct_path: Path, output_dir: Path, chunking: Chunking | None = None):
     """Nikon scan: NikonProjectionSource vs CIL's NikonDataReader.
 
     The reference is what the reader returns by default: raw counts / WhiteLevel from the .xtekct.
 
     Parameters
     ----------
-    config_path
-        Nikon .xtekct file (TIFF projections are read from its folder).
+    xtekct_path
+        Nikon .xtekct file; use the *_recon.xtekct, which holds the rotation-axis offset.
     output_dir
         New directory for all outputs (projections.zarr, recon.zarr, reference.zarr, report).
     """
 
     def read_reference():  # transmission: divided by WhiteLevel
-        return NikonDataReader(file_name=str(config_path)).read()
+        return NikonDataReader(file_name=str(xtekct_path)).read()
 
     validate(
-        NikonProjectionSource(config_path=config_path),
+        NikonProjectionSource(xtekct_path),
         read_reference,
-        config_path,
+        xtekct_path,
         output_dir,
         chunking or Chunking(),
-        white_level=read_nikon_white_level(config_path),
+        white_level=read_nikon_white_level(xtekct_path),
     )
 
 
