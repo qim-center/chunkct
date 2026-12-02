@@ -38,8 +38,8 @@ def main(
     Description
     -----------
     Perform chunked CT reconstruction using the CIL framework.
-    The chunking is done on projections along the angle dimension as `angle_chunks`
-    and on the reconstruction volume over each axis as `vol_chunks`.
+    The projections are split into `angle_chunks` chunks along the angle dimension, and the
+    volume is reconstructed in blocks of `recon_chunk_shape`.
 
     Projections need to be written first to Zarr format:
         If reconstructing in parallel, this should be done before any reconstructions by calling with `write_projections=1`
@@ -57,15 +57,19 @@ def main(
         If another format is needed, set `geometry_dir` in which the CIL AcquisitionGeometry needs to be saved in pickle fomat as 'ag.pkl'
         and the ImageGeometry as 'ig.pkl'.
     tiff_dir: str
-        Path to directory of TIFF projections. Defaults to the parent folder of config_path. TIFF images are currently assumed to be uint16.
-        Not used for ZEISS (.txrm).
+        Path to directory of TIFF projections (uint16). For Nikon, defaults to the folder the .xtekct
+        names (InputFolderName), usually its own folder. Required with `geometry_dir`; not used for
+        ZEISS (.txrm).
     output_dir: str
         Directory where everything is outputted.
     angle_chunks: int
         How many chunks should the projections be evenly chunked along the angle dimension.
-    vol_chunks: str
-        Volume chunks specified as CSV number of chunks in each dimension e.g. 2,2,2.
-        This automatically distributes the chunk shapes to try to be the same.
+    recon_chunk_shape: str
+        Shape of the volume block reconstructed by one FDK call, as z,y,x, e.g. 512,512,512.
+        Required.
+    vol_chunk_shape: str
+        Chunk shape of recon.zarr on disk, as z,y,x, e.g. 128,128,128. Must divide
+        `recon_chunk_shape` on every axis. Required.
     read_batch_size:
         Number of TIFFs per worker at a time during parallelized reading. Default 20.
         This only affects the writing of projections, that is, when `write_projections=1`.
@@ -78,11 +82,11 @@ def main(
     recon_range: str
         Volume chunks to reconstruct specified as start:end like Python indices (except no step).
         By default reconstructs nothing (so only relevant when writing projections with `write_projections=1`).
-        Set to 'all' to reconstruct all chunks; this can be used to only write the projections without reconstructing.
+        Set to 'all' to reconstruct all chunks.
     write_projections: int
         Whether (1) or not (0) to write_projections. Setting to 0 is useful when having multiple instances reconstruct the full volume.
     pad_factor: float
-        Percentage to pad, applied to each side in the horizontal direction of the projections. Default None does not do padding. A value of 0.25 is usually good.
+        Horizontal edge padding of the projections as a fraction of their width. Default None does not do padding. A value of 0.25 is usually good.
     """
     print("-" * 60)
     print("Performing chunked CT with the configurations:")
@@ -90,13 +94,11 @@ def main(
         print(f"  {k}: {v}")
     print("-" * 60 + "\n")
 
+    if recon_chunk_shape is None or vol_chunk_shape is None:
+        raise ValueError("recon_chunk_shape and vol_chunk_shape are required, e.g. 512,512,512.")
+    # ChunkedCT checks that both have three entries.
     recon_chunk_shape = tuple(int(d) for d in recon_chunk_shape.split(","))
     vol_chunk_shape = tuple(int(d) for d in vol_chunk_shape.split(","))
-
-    if len(recon_chunk_shape) != 3:
-        raise ValueError
-    if len(vol_chunk_shape) != 3:
-        raise ValueError
 
     if recon_range is None:
         do_reconstruct = False

@@ -55,26 +55,23 @@ class ChunkedCT:
         projection_source:
             Object implementing ProjectionSource.
 
-        config_path:
-            Used to load geometry unless geometry_dir is provided.
-
-        geometry_dir:
-            Directory containing ag.pkl and ig.pkl. If provided, this is used instead of config_path geometry loading.
-
         output_dir:
             Output directory.
 
         angle_chunks:
             Number of chunks along the acquisition-angle dimension.
 
-        vol_chunks:
-            Number of chunks along z, y, x.
+        recon_chunk_shape:
+            Shape (z, y, x) of the volume block reconstructed by one FDK call.
+
+        vol_chunk_shape:
+            Chunk shape (z, y, x) of recon.zarr on disk; must divide recon_chunk_shape on every axis.
 
         verbose:
             Intermediate output level.
 
         pad_factor:
-            Horizontal projection padding factor.
+            Horizontal edge padding of the projections as a fraction of their width, or None.
 
         filter:
             Filter to use for FDK reconstruction. Default is "ram-lak".
