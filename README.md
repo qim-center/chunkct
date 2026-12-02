@@ -32,6 +32,9 @@ conda install -c conda-forge -c ccpi cil tigre
 pip install git+https://github.com/qim-center/chunkct.git
 ```
 
+To run the example notebooks in `notebooks/`, add the `notebooks` extra (qim3d):
+`pip install "chunkct[notebooks] @ git+https://github.com/qim-center/chunkct.git"`.
+
 ## Development
 
 Once per clone, set up the git integration:

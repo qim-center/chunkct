@@ -7035,13 +7035,14 @@ packages:
   - cloudpickle
   - cyclopts>=3
   - dask
+  - matplotlib
   - numpy
   - olefile
   - scikit-image
   - tifffile
   - tqdm
   - zarr>=3
-  - matplotlib ; extra == 'plot'
+  - qim3d>=1.6 ; extra == 'notebooks'
   requires_python: '>=3.10'
 - pypi: git+https://github.com/data-exchange/dxchange?tag=v0.2.1#93c0f11ce1f63cd4bbbca6275d0c3634a1cac5f4
   name: dxchange

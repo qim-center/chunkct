@@ -17,12 +17,14 @@ dependencies = [
     "tqdm",
     "cyclopts>=3",
     "cloudpickle",
+    "matplotlib",
     # Reads ZEISS .txrm files (OLE containers).
     "olefile",
 ]
 
 [project.optional-dependencies]
-plot = ["matplotlib"]
+# What the example notebooks import: `pip install "chunkct[notebooks]"`.
+notebooks = ["qim3d>=1.6"]
 
 [project.scripts]
 chunkct = "chunkct.cli:app"
@@ -83,8 +85,8 @@ platforms = ["linux-64"]
 jupyter = "*"
 
 [tool.pixi.feature.notebook.pypi-dependencies]
-# Interactive visualisation for checking reconstructions in notebooks (dev only).
-qim3d = ">=1.6"
+# chunkct with the packages the notebooks import (the `notebooks` extra above, e.g. qim3d).
+chunkct = { path = ".", editable = true, extras = ["notebooks"] }
 # For CIL's ZEISSDataReader, to compare chunked results with a plain CIL reconstruction (dev only;
 # chunkct reads .txrm itself). From source: the PyPI "dxchange" is an unrelated placeholder, and
 # the conda-forge package pins scipy<1.14. Upstream declares no pip dependencies; it uses the
