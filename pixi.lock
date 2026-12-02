@@ -686,6 +686,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
       - pypi: ./
+      - pypi: git+https://github.com/data-exchange/dxchange?tag=v0.2.1#93c0f11ce1f63cd4bbbca6275d0c3634a1cac5f4
       - pypi: https://files.pythonhosted.org/packages/00/63/815fc0dacdd898cfa9e9145982fbac94160581170e6a5dc51cc0abe8b43c/deepcomparer-0.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/15/90/83eab5f5009ce36b35c2b963901725f7ad0b1368924dda08e915cc3a5587/trame_dataclass-2.2.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1f/5c/472f93439458d7a29b37dd6d9215cfc54fcd9d5f9fe005d5280c86163e1e/localthickness-0.1.3-py3-none-any.whl
@@ -7042,6 +7043,9 @@ packages:
   - zarr>=3
   - matplotlib ; extra == 'plot'
   requires_python: '>=3.10'
+- pypi: git+https://github.com/data-exchange/dxchange?tag=v0.2.1#93c0f11ce1f63cd4bbbca6275d0c3634a1cac5f4
+  name: dxchange
+  version: 0.2.1
 - pypi: https://files.pythonhosted.org/packages/00/63/815fc0dacdd898cfa9e9145982fbac94160581170e6a5dc51cc0abe8b43c/deepcomparer-0.4.0-py3-none-any.whl
   name: deepcomparer
   version: 0.4.0

@@ -85,6 +85,11 @@ jupyter = "*"
 # Interactive visualisation for checking reconstructions in notebooks (dev only).
 [tool.pixi.feature.notebook.pypi-dependencies]
 qim3d = ">=1.6"
+# For CIL's ZEISSDataReader, to compare chunked results with a plain CIL reconstruction (dev only;
+# chunkct reads .txrm itself). From source: the PyPI "dxchange" is an unrelated placeholder, and
+# the conda-forge package pins scipy<1.14. Upstream declares no pip dependencies; it uses the
+# numpy/scipy/h5py/pandas/tifffile already in this environment.
+dxchange = { git = "https://github.com/data-exchange/dxchange", tag = "v0.2.1" }
 
 [tool.pixi.environments]
 # The development environment: what `pixi run` uses when no `-e` is given.
