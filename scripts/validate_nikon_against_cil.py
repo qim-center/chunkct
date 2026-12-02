@@ -2,7 +2,7 @@
 
 Runs on a GPU node, e.g. as an LSF job. Steps:
 
-1. Chunked: NikonZeissTiffProjectionSource -> ChunkedCT -> <output_dir>/recon.zarr
+1. Chunked: NikonProjectionSource -> ChunkedCT -> <output_dir>/recon.zarr
 2. Reference: CIL's NikonDataReader reads ALL projections into memory, normalised by the
    WhiteLevel from the .xtekct (as chunkct does) -> plain, unchunked FDK
    -> <output_dir>/reference.zarr
@@ -25,8 +25,8 @@ from cil.processors import Padder, TransmissionAbsorptionConverter
 from cil.recon import FDK
 from cyclopts import App
 
-from chunkct import ChunkedCT, NikonZeissTiffProjectionSource
-from chunkct.sources.metadata import read_nikon_white_level
+from chunkct import ChunkedCT, NikonProjectionSource
+from chunkct.sources.nikon import read_nikon_white_level
 
 app = App()
 
@@ -107,7 +107,7 @@ def main(
 
     # 1. chunked
     t = time.time()
-    source = NikonZeissTiffProjectionSource(config_path=config_path)
+    source = NikonProjectionSource(config_path=config_path)
     ct = ChunkedCT(
         projection_source=source,
         output_dir=output_dir,

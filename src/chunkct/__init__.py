@@ -17,7 +17,7 @@ limit_cil_threads_to_allowed_cpus()
 
 from chunkct.recon import ChunkedCT  # noqa: E402
 from chunkct.sources import (  # noqa: E402
-    NikonZeissTiffProjectionSource,
+    NikonProjectionSource,
     PickleTiffProjectionSource,
     ProjectionSource,
     TiffProjectionSource,
@@ -31,7 +31,7 @@ except PackageNotFoundError:  # pragma: no cover
 
 __all__ = [
     "ChunkedCT",
-    "NikonZeissTiffProjectionSource",
+    "NikonProjectionSource",
     "PickleTiffProjectionSource",
     "ProjectionSource",
     "TiffProjectionSource",

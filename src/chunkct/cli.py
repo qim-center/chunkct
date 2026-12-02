@@ -3,8 +3,9 @@ from pathlib import Path
 from cyclopts import App
 
 from chunkct.recon import ChunkedCT
-from chunkct.sources.metadata import NikonZeissTiffProjectionSource
+from chunkct.sources.nikon import NikonProjectionSource
 from chunkct.sources.pickled import PickleTiffProjectionSource
+from chunkct.sources.zeiss import ZeissProjectionSource
 
 app = App(name="chunkct")
 
@@ -51,11 +52,13 @@ def main(
     Parameters
     ----------
     config_path: str
-        Path to CT scan metadata file. This only works for Nikon (.xtekct) and ZEISS (.txrm).
+        Path to the CT scan file: Nikon (.xtekct, projections from the TIFFs in `tiff_dir`) or
+        ZEISS (.txrm, projections from the .txrm itself).
         If another format is needed, set `geometry_dir` in which the CIL AcquisitionGeometry needs to be saved in pickle fomat as 'ag.pkl'
         and the ImageGeometry as 'ig.pkl'.
     tiff_dir: str
         Path to directory of TIFF projections. Defaults to the parent folder of config_path. TIFF images are currently assumed to be uint16.
+        Not used for ZEISS (.txrm).
     output_dir: str
         Directory where everything is outputted.
     angle_chunks: int
@@ -111,18 +114,21 @@ def main(
     if config_path is None and geometry_dir is None:
         raise ValueError("Either config_path or geometry_dir must be provided.")
 
-    if tiff_dir is None:
-        if config_path is None:
-            raise ValueError("tiff_dir must be provided when using geometry_dir.")
-        tiff_dir = Path(config_path).parent
-
-    if config_path is not None:
-        projection_source = NikonZeissTiffProjectionSource(
+    if config_path is not None and Path(config_path).suffix == ".txrm":
+        if tiff_dir is not None:
+            raise ValueError(
+                "tiff_dir is not used for ZEISS (.txrm); the projections are in the file."
+            )
+        projection_source = ZeissProjectionSource(config_path)
+    elif config_path is not None:
+        projection_source = NikonProjectionSource(
             config_path=config_path,
             tiff_dir=tiff_dir,
             read_batch_size=read_batch_size,
             processes=processes,
         )
+    elif tiff_dir is None:
+        raise ValueError("tiff_dir must be provided when using geometry_dir.")
     else:
         projection_source = PickleTiffProjectionSource(
             tiff_dir=tiff_dir,

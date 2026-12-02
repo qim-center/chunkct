@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 from helpers import write_tiff_stack
 
-from chunkct import NikonZeissTiffProjectionSource
-from chunkct.sources.metadata import read_nikon_white_level
+from chunkct import NikonProjectionSource
+from chunkct.sources.nikon import read_nikon_white_level
 
 N_ANGLES, N_ROWS, N_COLS = 4, 8, 10
 WHITE_LEVEL = 60000  # raw detector value with nothing in the beam (stored in the .xtekct)
@@ -66,7 +66,7 @@ def test_missing_white_level_is_an_error(tmp_path):
 
 def test_geometry_matches_scan(fake_scan):
     # processes=1: read the TIFFs in this process instead of starting a worker pool
-    source = NikonZeissTiffProjectionSource(config_path=fake_scan, processes=1)
+    source = NikonProjectionSource(config_path=fake_scan, processes=1)
     ag, _ = source.get_geometries()
     assert ag.shape == (N_ANGLES, N_ROWS, N_COLS)
     assert len(source.paths) == N_ANGLES
@@ -74,7 +74,12 @@ def test_geometry_matches_scan(fake_scan):
 
 def test_transmission_is_raw_divided_by_white_level(fake_scan):
     """Same normalisation as CIL's NikonDataReader."""
-    source = NikonZeissTiffProjectionSource(config_path=fake_scan, processes=1)
+    source = NikonProjectionSource(config_path=fake_scan, processes=1)
     raw = source.read_chunk(0, 2)
     transmission = source.process_transmission_chunk(raw.astype(np.float32), start=0, end=2)
     np.testing.assert_allclose(transmission, RAW_VALUE / WHITE_LEVEL)
+
+
+def test_rejects_other_files(tmp_path):
+    with pytest.raises(ValueError, match="xtekct"):
+        NikonProjectionSource(config_path=tmp_path / "scan.txrm", processes=1)
