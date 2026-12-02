@@ -1,7 +1,7 @@
 """Shared fixtures, and the CPU/GPU test split.
 
 Two kinds of tests for now:
-- unmarked: fast, CPU only. `pixi run test` (or `pixi run -e cpu test` on a login node).
+- unmarked: fast, CPU only. `pixi run test` (or `pixi run -e cpu test` on a machine without a GPU).
 - @pytest.mark.gpu: needs a CUDA GPU + TIGRE (real FDK). `pixi run test-gpu`.
   Selecting them on a machine without a usable GPU stops the run with one clear error.
 """

@@ -22,14 +22,14 @@ cd chunkct
 pixi install          # CIL + TIGRE (CUDA 12), plus test, lint and Jupyter tools
 ```
 
-On a DTU HPC login node (no GPU), pixi refuses to install the CUDA environment unless
-told to assume CUDA 12: `CONDA_OVERRIDE_CUDA=12 pixi install`.
+On a machine without a GPU, such as a DTU HPC login node, pixi refuses to install the CUDA
+environment unless told to assume CUDA 12: `CONDA_OVERRIDE_CUDA=12 pixi install`.
 
 **With pip into an existing conda environment**
 
 ```sh
 conda install -c conda-forge -c ccpi cil tigre
-pip install chunkct
+pip install git+https://github.com/qim-center/chunkct.git
 ```
 
 ## Development

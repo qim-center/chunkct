@@ -6,8 +6,8 @@ readme = "README.md"
 license = "Apache-2.0"
 authors = [{ name = "David Wang Johansen" }]
 requires-python = ">=3.10"
-# NOTE: CIL (and its GPU backend TIGRE) are NOT on PyPI and therefore cannot be
-# declared here. Install them from conda (conda-forge / ccpi) — see README.
+# CIL and its GPU backend TIGRE are not on PyPI, so they can't be listed here; install them
+# with conda (conda-forge / ccpi), see README.
 dependencies = [
     "numpy",
     "zarr>=3",
@@ -82,8 +82,8 @@ platforms = ["linux-64"]
 # Metapackage: JupyterLab, classic Notebook, ipykernel, ipywidgets, nbconvert, console.
 jupyter = "*"
 
-# Interactive visualisation for checking reconstructions in notebooks (dev only).
 [tool.pixi.feature.notebook.pypi-dependencies]
+# Interactive visualisation for checking reconstructions in notebooks (dev only).
 qim3d = ">=1.6"
 # For CIL's ZEISSDataReader, to compare chunked results with a plain CIL reconstruction (dev only;
 # chunkct reads .txrm itself). From source: the PyPI "dxchange" is an unrelated placeholder, and
@@ -93,12 +93,13 @@ dxchange = { git = "https://github.com/data-exchange/dxchange", tag = "v0.2.1" }
 
 [tool.pixi.environments]
 # The development environment: what `pixi run` uses when no `-e` is given.
-# GPU reconstruction (TIGRE) + tests + lint + Jupyter/qim3d. Run on a GPU node.
+# GPU reconstruction (TIGRE) + tests + lint + Jupyter/qim3d. Reconstruction and the GPU tests
+# need a GPU node.
 default = { features = ["gpu", "test", "lint", "notebook"], solve-group = "gpu" }
 # Only what the package itself needs to reconstruct (same versions as default via the
 # shared solve-group). For checking that nothing dev-only has crept into the code.
 runtime = { features = ["gpu"], solve-group = "gpu" }
-# CPU-only: lint + fast tests. Works on login nodes (no GPU needed).
+# CPU-only: lint + fast tests. Works without a GPU, e.g. on login nodes.
 cpu = { features = ["cpu", "test", "lint"] }
 
 [tool.pixi.feature.lint.tasks]
@@ -106,11 +107,13 @@ lint = "ruff check . && ruff format --check ."
 fmt = "ruff check --fix . && ruff format ."
 
 [tool.pixi.feature.test.tasks]
-# Fast CPU tests: the default for day-to-day development (seconds).
+# Fast CPU tests (seconds), the ones to run while developing. Without a GPU: `pixi run -e cpu test`.
 test = "pytest -m 'not gpu'"
+# Need a GPU: test-gpu runs only the GPU tests, test-all runs everything.
 test-gpu = "pytest -m gpu"
 test-all = "pytest"
-# Submit the GPU tests as an LSF job from a login node (DTU HPC); logs go to out/bjobs/.
+# Submit the GPU tests as an LSF batch job (DTU HPC), from any node where bsub works;
+# logs go to out/bjobs/.
 hpc-test-gpu = "bsub < scripts/hpc/gpu_tests.bsub"
 
 # --------------------------------------------------------------------------- #
