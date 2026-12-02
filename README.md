@@ -54,3 +54,7 @@ All common commands are pixi tasks:
 | `pixi run test` | fast CPU tests (seconds) |
 | `pixi run test-gpu` | GPU tests: chunked vs. unchunked FDK equality (needs a GPU) |
 | `pixi run hpc-test-gpu` | submit the GPU tests as an LSF job (DTU HPC) |
+
+## License
+
+Apache License 2.0; see [LICENSE](LICENSE).

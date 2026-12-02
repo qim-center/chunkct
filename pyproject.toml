@@ -3,6 +3,7 @@ name = "chunkct"
 dynamic = ["version"]
 description = "Chunked CT reconstruction (FDK) with CIL for scans larger than GPU or host memory, with Zarr storage and batch jobs on the DTU HPC cluster (LSF)."
 readme = "README.md"
+license = "Apache-2.0"
 authors = [{ name = "David Wang Johansen" }]
 requires-python = ">=3.10"
 # NOTE: CIL (and its GPU backend TIGRE) are NOT on PyPI and therefore cannot be
