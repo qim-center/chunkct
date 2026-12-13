@@ -9,9 +9,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import olefile
+import scipy.ndimage
 from cil.framework import AcquisitionGeometry
 
 from chunkct.sources.base import ProjectionSource
@@ -120,11 +122,21 @@ class ZeissProjectionSource(ProjectionSource):
     reference image and then shifted back by its recorded detector shift (``Alignment/X-Shifts``,
     ``Y-Shifts``), in that order: the reference is in detector coordinates.
 
-    The shift is currently applied like CIL's ZEISSDataReader: ``np.roll`` by ``int(shift)``
-    pixels (truncated, wrapping around the edges).
+    Parameters
+    ----------
+    txrm_path
+        ZEISS .txrm file.
+    shift_method
+        How the detector shifts, which are fractions of a pixel, are applied. "linear" (default):
+        by the exact shift, with linear interpolation; pixels shifted in from outside the detector
+        repeat its edge. "cil": as CIL's ZEISSDataReader, by whole pixels (truncated) and wrapping
+        around the edges; for comparing with CIL.
     """
 
-    def __init__(self, txrm_path):
+    def __init__(self, txrm_path, shift_method: Literal["linear", "cil"] = "linear"):
+        if shift_method not in ("linear", "cil"):
+            raise ValueError(f"shift_method must be 'linear' or 'cil', got {shift_method!r}.")
+        self.shift_method = shift_method
         self.txrm_path = Path(txrm_path)
         with olefile.OleFileIO(str(self.txrm_path)) as ole:
             self.metadata = read_txrm_metadata(ole)
@@ -154,6 +166,9 @@ class ZeissProjectionSource(ProjectionSource):
     def process_transmission_chunk(self, chunk, start, end):
         chunk /= self.metadata.reference
         for k, index in enumerate(range(start, end)):
-            shift = (int(self.metadata.x_shifts[index]), int(self.metadata.y_shifts[index]))
-            chunk[k] = np.roll(chunk[k], shift, axis=(1, 0))
+            shift = (self.metadata.y_shifts[index], self.metadata.x_shifts[index])
+            if self.shift_method == "linear":
+                chunk[k] = scipy.ndimage.shift(chunk[k], shift, order=1, mode="nearest")
+            else:
+                chunk[k] = np.roll(chunk[k], (int(shift[0]), int(shift[1])), axis=(0, 1))
         return chunk

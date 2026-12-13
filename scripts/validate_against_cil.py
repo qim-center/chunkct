@@ -196,8 +196,8 @@ def nikon(xtekct_path: Path, output_dir: Path, chunking: Chunking | None = None)
 def zeiss(txrm_path: Path, output_dir: Path, chunking: Chunking | None = None):
     """ZEISS scan: ZeissProjectionSource vs CIL's ZEISSDataReader.
 
-    CIL's reader needs the dxchange package (in the dev environment). The two only agree while
-    ZeissProjectionSource applies the detector shifts the way CIL does.
+    CIL's reader needs the dxchange package (in the dev environment). The source applies the
+    detector shifts as CIL does (shift_method="cil") instead of its default, sub-pixel shifts.
 
     Parameters
     ----------
@@ -211,7 +211,7 @@ def zeiss(txrm_path: Path, output_dir: Path, chunking: Chunking | None = None):
         return ZEISSDataReader(file_name=str(txrm_path)).read()
 
     validate(
-        ZeissProjectionSource(txrm_path),
+        ZeissProjectionSource(txrm_path, shift_method="cil"),
         read_reference,
         txrm_path,
         output_dir,

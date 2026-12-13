@@ -5,9 +5,12 @@ under the same keys. Real data are checked against CIL's ZEISSDataReader outside
 """
 
 import io
+import sys
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from cil.io import ZEISSDataReader
 
 import chunkct.sources.zeiss as zeiss
 from chunkct import ZeissProjectionSource
@@ -128,13 +131,51 @@ def test_geometry(source):
     assert ig.voxel_size_x == pytest.approx(VOXEL_UM / 1000)
 
 
+def linear_shift(image, y, x):
+    """Bilinear shift written out: value at (row - y, col - x), edge pixels repeated outside."""
+    h, w = image.shape
+    rows, cols = np.clip(np.arange(h) - y, 0, h - 1), np.clip(np.arange(w) - x, 0, w - 1)
+    by_row = np.stack([np.interp(rows, np.arange(h), image[:, j]) for j in range(w)], axis=1)
+    return np.stack([np.interp(cols, np.arange(w), by_row[i]) for i in range(h)])
+
+
 def test_transmission_divides_by_reference_then_shifts(source):
-    """Like CIL: the reference is in detector coordinates, so divide first, then shift."""
+    """The reference is in detector coordinates, so divide first, then shift (by sub-pixels)."""
     start, end = 98, 103
     raw = source.read_chunk(start, end)
     transmission = source.process_transmission_chunk(raw.astype(np.float32), start, end)
+    assert transmission.dtype == np.float32
     m = source.metadata
+    assert np.any(np.abs(m.x_shifts[start:end] % 1 - 0.5) < 0.4)  # fractional shifts are tested
     for k, i in enumerate(range(start, end)):
-        shift = (int(m.x_shifts[i]), int(m.y_shifts[i]))  # truncated, as in CIL
-        expected = np.roll(raw[k] / reference(), shift, axis=(1, 0))
-        np.testing.assert_allclose(transmission[k], expected, rtol=1e-6)
+        expected = linear_shift(raw[k] / reference(), m.y_shifts[i], m.x_shifts[i])
+        np.testing.assert_allclose(transmission[k], expected, rtol=1e-5)
+
+
+def test_cil_shift_method_equals_cil(source, monkeypatch):
+    """Runs the reference division and shift of CIL's ZEISSDataReader itself on the fake scan."""
+    raw = source.read_chunk(0, N)
+    m = source.metadata
+
+    # CIL reads the file with dxchange; give it the fake projections and metadata instead.
+    fake_dxchange = SimpleNamespace(read_txrm=lambda path, slice_range: (raw, None))
+    monkeypatch.setitem(sys.modules, "dxchange", fake_dxchange)
+    reader = ZEISSDataReader()
+    reader.file_name, reader._roi = "scan.txrm", False
+    reader._geometry = source.get_geometries()[0]
+    reader._metadata = {
+        "number_of_images": N,
+        "reference": m.reference,
+        "x-shifts": m.x_shifts,
+        "y-shifts": m.y_shifts,
+    }
+    expected = reader.read().as_array()
+
+    source.shift_method = "cil"
+    transmission = source.process_transmission_chunk(raw.astype(np.float32), 0, N)
+    np.testing.assert_array_equal(transmission, expected)
+
+
+def test_unknown_shift_method():
+    with pytest.raises(ValueError, match="shift_method"):
+        ZeissProjectionSource("scan.txrm", shift_method="cubic")

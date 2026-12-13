@@ -14,6 +14,7 @@ dependencies = [
     "dask",
     "tifffile",
     "scikit-image",
+    "scipy",
     "tqdm",
     "cyclopts>=3",
     "cloudpickle",
@@ -52,6 +53,7 @@ zarr = ">=3"
 dask = "*"
 tifffile = "*"
 scikit-image = "*"
+scipy = "*"
 tqdm = "*"
 cyclopts = ">=3"
 cloudpickle = "*"
